@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="page">
+
+  <div class="card">
+    <div class="highlight-bar" aria-hidden="true"></div>
+
+    <p class="eyebrow">video &rarr; lesson</p>
+    <h1>Turn any video<br>into your lesson.</h1>
+    <p class="sub">Paste a YouTube link. Get back the transcript, folded together with your teaching notes, in one file ready to hand to your AI.</p>
+
+    <form id="lesson-form">
+      <label for="video-url" class="field-label">YouTube URL</label>
+      <input
+        type="text"
+        id="video-url"
+        name="video-url"
+        placeholder="https://www.youtube.com/watch?v=..."
+        autocomplete="off"
+        required
+      >
+      <button type="submit" id="submit-btn">
+        <span id="btn-text">Extract &amp; Download</span>
+      </button>
+    </form>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </div>
+
+  <p class="footnote">Runs locally &middot; reads your teaching instructions file &middot; nothing leaves this machine except the YouTube lookup</p>
+
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
