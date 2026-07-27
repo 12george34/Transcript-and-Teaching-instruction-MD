@@ -49,35 +49,35 @@ def index():
 
 @app.route("/generate", methods=["POST"])
 def generate():
-    data = request.get_json(silent=True) or {}
-    url = (data.get("url") or "").strip()
-
-    if not url:
-        return jsonify({"error": "Please paste a YouTube video URL."}), 400
-
-    video_id = extract_video_id(url)
-    if not video_id:
-        return jsonify({"error": "Couldn't extract a video ID from that URL."}), 400
-
     try:
-        video_title = get_video_title(url) or video_id
-    except Exception:
-        video_title = video_id
+        data = request.get_json(silent=True) or {}
+        url = (data.get("url") or "").strip()
 
-    try:
-        ytt_api = YouTubeTranscriptApi()
-        fetched_transcript = ytt_api.fetch(video_id)
-        full_text = " ".join([snippet.text for snippet in fetched_transcript])
-    except Exception as e:
-        return jsonify({"error": f"Couldn't fetch transcript: {e}"}), 400
+        if not url:
+            return jsonify({"error": "Please paste a YouTube video URL."}), 400
 
-    try:
-        with open(TEACHING_INSTRUCTIONS_PATH, "r", encoding="utf-8") as f:
-            teaching_instructions = f.read()
-    except FileNotFoundError:
-        teaching_instructions = ""
+        video_id = extract_video_id(url)
+        if not video_id:
+            return jsonify({"error": "Couldn't extract a video ID from that URL."}), 400
 
-    md_content = f"""# {video_title}
+        try:
+            video_title = get_video_title(url) or video_id
+        except Exception:
+            video_title = video_id
+
+        try:
+            fetched_transcript = YouTubeTranscriptApi.get_transcript(video_id)
+            full_text = " ".join([entry["text"] for entry in fetched_transcript])
+        except Exception as e:
+            return jsonify({"error": f"Couldn't fetch transcript: {e}"}), 400
+
+        try:
+            with open(TEACHING_INSTRUCTIONS_PATH, "r", encoding="utf-8") as f:
+                teaching_instructions = f.read()
+        except FileNotFoundError:
+            teaching_instructions = ""
+
+        md_content = f"""# {video_title}
 
 ## Teaching Instructions
 
@@ -88,16 +88,19 @@ def generate():
 {full_text}
 """
 
-    safe_name = safe_filename(video_title)
-    buffer = io.BytesIO(md_content.encode("utf-8"))
-    buffer.seek(0)
+        safe_name = safe_filename(video_title)
+        buffer = io.BytesIO(md_content.encode("utf-8"))
+        buffer.seek(0)
 
-    return send_file(
-        buffer,
-        mimetype="text/markdown",
-        as_attachment=True,
-        download_name=f"{safe_name}.md",
-    )
+        return send_file(
+            buffer,
+            mimetype="text/markdown",
+            as_attachment=True,
+            download_name=f"{safe_name}.md",
+        )
+    except Exception as e:
+        # Catch-all so the frontend always gets a real error message instead of a blank crash page
+        return jsonify({"error": f"Unexpected server error: {e}"}), 500
 
 
 if __name__ == "__main__":
